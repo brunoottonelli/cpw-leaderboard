@@ -286,6 +286,13 @@
       color: var(--acc);
     }
 
+    .custom-select-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 4px 6px;
+      pointer-events: none;
+    }
+
     .toggle-label {
       display: inline-flex;
       align-items: center;
@@ -514,6 +521,12 @@
       .header-filters .custom-select-menu {
         width: 100%;
         box-sizing: border-box;
+      }
+
+      #periodMenu {
+        min-width: 100%;
+        width: max-content;
+        max-width: calc(100vw - 40px);
       }
 
       .header-filters .toggle-label {
@@ -3719,6 +3732,10 @@
     }
 
     let availablePeriods = [];
+    const HISTORICAL_PERIODS = [
+      { id: 'historico-prs', nombre: 'Histórico (Mejores marcas)', displayName: 'Histórico · Mejores marcas', mode: 'prs' },
+      { id: 'historico-ultimas', nombre: 'Histórico (Últimas marcas)', displayName: 'Histórico · Últimas marcas', mode: 'latest' }
+    ];
     let exercisesConfig = [];
     let currentRecord = null;
     let currentPeriod = '';
@@ -4917,6 +4934,67 @@
           });
         });
       });
+    }
+
+    function buildHistoricalRecord(mode = 'prs') {
+      const histDef = HISTORICAL_PERIODS.find(h => h.mode === mode) || HISTORICAL_PERIODS[0];
+      const exDefs = (exercisesConfig && exercisesConfig.exercises) ? exercisesConfig.exercises : [];
+      const allExIds = new Set(exDefs.map(e => e.id));
+
+      allAthletesMap.forEach(ath => {
+        (ath.timeline || []).forEach(entry => {
+          if (entry.results) {
+            Object.keys(entry.results).forEach(id => allExIds.add(id));
+          }
+        });
+      });
+
+      const athletes = [];
+      allAthletesMap.forEach(ath => {
+        const timeline = ath.timeline || [];
+        if (!timeline.length) return;
+        const latestEntry = timeline[timeline.length - 1];
+        const results = {};
+
+        allExIds.forEach(exId => {
+          if (mode === 'prs') {
+            let best = null;
+            timeline.forEach(t => {
+              const v = parseNum(t.results ? t.results[exId] : undefined);
+              if (!isNaN(v) && (best === null || v > best)) {
+                best = v;
+              }
+            });
+            if (best !== null) results[exId] = best;
+          } else {
+            for (let i = timeline.length - 1; i >= 0; i--) {
+              const v = parseNum(timeline[i].results ? timeline[i].results[exId] : undefined);
+              if (!isNaN(v)) {
+                results[exId] = v;
+                break;
+              }
+            }
+          }
+        });
+
+        if (Object.keys(results).length > 0) {
+          athletes.push({
+            name: ath.name,
+            grupo: ath.grupo || (latestEntry ? latestEntry.grupo : '') || '',
+            fecha: latestEntry ? (latestEntry.date || '') : '',
+            es_profe: !!ath.es_profe,
+            results
+          });
+        }
+      });
+
+      return {
+        period: histDef.id,
+        name: histDef.displayName,
+        isHistorical: true,
+        historicalMode: mode,
+        athletes
+      };
     }
 
     // SPA Routing & Views Management
@@ -6503,14 +6581,23 @@
 
     async function loadPeriodData(period) {
       currentPeriod = period;
+      const histDef = HISTORICAL_PERIODS.find(h => h.id === period);
+      const loadingText = histDef ? `Cargando ${histDef.nombre}...` : `Cargando datos del período ${period}...`;
       $('prev').innerHTML = `
     <div class="status-msg loading">
       <div class="spinner"></div>
-      <span>Cargando datos del período ${esc(period)}...</span>
+      <span>${esc(loadingText)}</span>
     </div>
   `;
 
       try {
+        if (histDef) {
+          await fetchAllPeriodsData();
+          currentRecord = buildHistoricalRecord(histDef.mode);
+          updateGroupFilter(currentRecord.athletes);
+          render();
+          return;
+        }
         if (allPeriodsCache[period]) {
           currentRecord = allPeriodsCache[period];
         } else {
@@ -6579,10 +6666,7 @@
       if (periodSelect) periodSelect.innerHTML = '';
       if (periodMenu) periodMenu.innerHTML = '';
 
-      availablePeriods.forEach(p => {
-        const id = typeof p === 'object' && p.id ? p.id : String(p);
-        const name = typeof p === 'object' && (p.nombre || p.name) ? (p.nombre || p.name) : id;
-
+      function appendPeriodOption(id, name) {
         if (periodSelect) {
           const opt = document.createElement('option');
           opt.value = id;
@@ -6601,6 +6685,23 @@
           });
           periodMenu.appendChild(btn);
         }
+      }
+
+      HISTORICAL_PERIODS.forEach(h => {
+        appendPeriodOption(h.id, h.nombre);
+      });
+
+      if (periodMenu && availablePeriods.length) {
+        const divider = document.createElement('div');
+        divider.className = 'custom-select-divider';
+        divider.setAttribute('role', 'separator');
+        periodMenu.appendChild(divider);
+      }
+
+      availablePeriods.forEach(p => {
+        const id = typeof p === 'object' && p.id ? p.id : String(p);
+        const name = typeof p === 'object' && (p.nombre || p.name) ? (p.nombre || p.name) : id;
+        appendPeriodOption(id, name);
       });
 
       const defaultObj = availablePeriods[0];
@@ -6611,13 +6712,16 @@
         isExpanded = false;
         if ($('periodSelect')) $('periodSelect').value = periodId;
         if ($('periodVal')) {
+          const hObj = HISTORICAL_PERIODS.find(h => h.id === periodId);
           const pObj = availablePeriods.find(p => (typeof p === 'object' && p.id ? p.id : String(p)) === periodId);
-          const name = periodName || (pObj && (pObj.nombre || pObj.name) ? (pObj.nombre || pObj.name) : periodId);
+          const name = periodName || (hObj ? hObj.nombre : (pObj && (pObj.nombre || pObj.name) ? (pObj.nombre || pObj.name) : periodId));
           $('periodVal').textContent = name;
         }
         if ($('periodMenu')) {
           Array.from($('periodMenu').children).forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.value === periodId);
+            if (btn.classList.contains('custom-select-option')) {
+              btn.classList.toggle('active', btn.dataset.value === periodId);
+            }
           });
           $('periodMenu').classList.remove('show');
           if ($('periodBtn')) $('periodBtn').setAttribute('aria-expanded', 'false');
