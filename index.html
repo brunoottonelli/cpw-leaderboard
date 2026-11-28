@@ -5658,7 +5658,7 @@
       const latestEval = timeline[timeline.length - 1];
       const firstEval = timeline.length > 1 ? timeline[0] : null;
 
-      const RADAR_ORDER = ['dominadas_pronas', 'fondos', 'lagartijas', 'dominadas_supinas'];
+      const RADAR_ORDER = ['fondos', 'dominadas_supinas', 'lagartijas', 'dominadas_pronas'];
       const exDefsRaw = (exercisesConfig && exercisesConfig.exercises) ? exercisesConfig.exercises : [];
       const radarExDefs = [];
       RADAR_ORDER.forEach(id => {
@@ -5819,7 +5819,7 @@
         compareRadarChartInstance = null;
       }
 
-      const RADAR_ORDER = ['dominadas_pronas', 'fondos', 'lagartijas', 'dominadas_supinas'];
+      const RADAR_ORDER = ['fondos', 'dominadas_supinas', 'lagartijas', 'dominadas_pronas'];
       const exDefsRaw = (exercisesConfig && exercisesConfig.exercises) ? exercisesConfig.exercises : [];
       const radarExDefs = [];
       RADAR_ORDER.forEach(id => {
