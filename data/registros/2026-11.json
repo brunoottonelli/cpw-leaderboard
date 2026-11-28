@@ -1,0 +1,90 @@
+{
+  "period": "2026-11",
+  "name": "Noviembre 2026",
+  "athletes": [
+    {
+      "name": "Lucía",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 14,
+        "fondos": 16,
+        "lagartijas": 41,
+        "dominadas_supinas": 13
+      }
+    },
+    {
+      "name": "Tadeo",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 16,
+        "fondos": 17,
+        "lagartijas": 29,
+        "dominadas_supinas": 15
+      }
+    },
+    {
+      "name": "Bruno",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 13,
+        "fondos": 18,
+        "lagartijas": 34,
+        "dominadas_supinas": 10
+      }
+    },
+    {
+      "name": "Seba",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 15,
+        "fondos": 13,
+        "lagartijas": 41,
+        "dominadas_supinas": 15
+      }
+    },
+    {
+      "name": "Ro",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 13,
+        "fondos": 20,
+        "lagartijas": 36,
+        "dominadas_supinas": 12
+      }
+    },
+    {
+      "name": "Tony",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": false,
+      "results": {
+        "dominadas_pronas": 9,
+        "fondos": 15,
+        "lagartijas": 28,
+        "dominadas_supinas": 9
+      }
+    },
+    {
+      "name": "Fran",
+      "grupo": "LXV1730",
+      "fecha": "2026-11-23",
+      "es_profe": true,
+      "results": {
+        "dominadas_pronas": 21,
+        "fondos": 40,
+        "lagartijas": 52,
+        "dominadas_supinas": 15
+      }
+    }
+  ]
+}
